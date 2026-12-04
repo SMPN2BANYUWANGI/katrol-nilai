@@ -86,12 +86,33 @@
     .col-nama { width: 190px; }
     .col-num { width: 48px; }
     .col-hasil { width: 65px; font-weight: 700; background: #F9EFF5 !important; }
-    .col-katrol { width: 68px; font-weight: 700; background: #F1D8E7 !important; color: var(--primary-dark); }
+    .col-katrol { width: 78px; font-weight: 700; background: #F1D8E7 !important; color: var(--primary-dark); position: relative; }
+    .col-katrol input.katrol-input {
+      width: 100%; font-weight: 700; color: var(--primary-dark); background: transparent;
+      border: 1px solid transparent; border-radius: 3px; padding: 4px 2px; font-size: 12px; text-align: center;
+    }
+    .col-katrol input.katrol-input:hover { border-color: #C99BB6; background: rgba(255,255,255,0.7); }
+    .col-katrol input.katrol-input:focus { outline: 2px solid var(--primary); background: #fff; }
+    .col-katrol.manual-edited { background: #FEF3C7 !important; }
+    .col-katrol.manual-edited input.katrol-input { color: #92400E; }
+    .btn-reset-katrol {
+      position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+      background: #F59E0B; color: #fff; border: none; border-radius: 3px;
+      font-size: 9px; padding: 1px 3px; cursor: pointer; line-height: 1;
+      display: none;
+    }
+    .col-katrol.manual-edited .btn-reset-katrol { display: inline-block; }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 10px; font-size: 12px; color: var(--muted); background: var(--primary-soft); padding: 10px 14px; border-radius: 6px; border: 1px solid var(--primary-border); }
+    .stats-bar strong { color: var(--primary-dark); }
+    .stat-highlight {
+      background: #ffffff; border: 1px solid var(--primary-border); padding: 4px 10px;
+      border-radius: 5px; color: var(--primary-dark); font-weight: 600;
+    }
+    .stat-highlight strong { font-size: 13px; color: var(--primary); }
     .tuntas { color: #15803d; }
     .belum-tuntas { color: #b91c1c; }
 
-    .stats-bar { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--muted); background: var(--primary-soft); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--primary-border); }
-    .stats-bar strong { color: var(--primary-dark); }
+
   </style>
 </head>
 <body>
@@ -126,11 +147,11 @@
       <div class="form-row">
         <div class="field">
           <label>Nilai Katrol Minimal</label>
-          <input type="number" id="kkm" value="75" min="0" max="100" oninput="hitungSemua()" />
+          <input type="number" id="kkm" value="85" min="0" max="100" oninput="hitungSemua()" />
         </div>
         <div class="field">
           <label>Nilai Katrol Maksimal</label>
-          <input type="number" id="maxTarget" value="95" min="0" max="100" oninput="hitungSemua()" />
+          <input type="number" id="maxTarget" value="98" min="0" max="100" oninput="hitungSemua()" />
         </div>
       </div>
     </div>
@@ -140,19 +161,19 @@
       <div class="form-row">
         <div class="field">
           <label>Tugas (%)</label>
-          <input type="number" id="bobotTugas" value="30" min="0" max="100" oninput="hitungSemua()" />
+          <input type="number" id="bobotTugas" value="25" min="0" max="100" oninput="hitungSemua()" />
         </div>
         <div class="field">
           <label>Ulangan (%)</label>
-          <input type="number" id="bobotUH" value="30" min="0" max="100" oninput="hitungSemua()" />
+          <input type="number" id="bobotUH" value="25" min="0" max="100" oninput="hitungSemua()" />
         </div>
         <div class="field">
           <label>STS (%)</label>
-          <input type="number" id="bobotSTS" value="20" min="0" max="100" oninput="hitungSemua()" />
+          <input type="number" id="bobotSTS" value="25" min="0" max="100" oninput="hitungSemua()" />
         </div>
         <div class="field">
           <label>SAS (%)</label>
-          <input type="number" id="bobotSAS" value="20" min="0" max="100" oninput="hitungSemua()" />
+          <input type="number" id="bobotSAS" value="25" min="0" max="100" oninput="hitungSemua()" />
         </div>
       </div>
       <div id="infoBobot" class="badge-bobot bobot-ok">Total Bobot: 100% (Valid)</div>
@@ -186,7 +207,7 @@
           <th rowspan="2" class="col-num">STS</th>
           <th rowspan="2" class="col-num">SAS</th>
           <th rowspan="2" class="col-hasil th-murni">Nilai Murni</th>
-          <th rowspan="2" class="col-katrol th-katrol">Nilai Katrol</th>
+          <th rowspan="2" class="col-katrol th-katrol" title="Dapat diedit manual per siswa">Nilai Akhir / Katrol</th>
         </tr>
         <tr>
           <th class="col-num">Bab 1</th>
@@ -209,13 +230,14 @@
     <span>Jumlah Siswa Terisi: <strong id="statJumlah">0</strong></span>
     <span>Nilai Murni Terendah: <strong id="statMin">-</strong></span>
     <span>Nilai Murni Tertinggi: <strong id="statMax">-</strong></span>
-    <span>Rata-rata Sebelum Katrol: <strong id="statAvgMurni">-</strong></span>
-    <span>Rata-rata Setelah Katrol: <strong id="statAvgKatrol">-</strong></span>
+    <span class="stat-highlight">Rata-rata Kelas (Murni): <strong id="statAvgMurni">-</strong></span>
+    <span class="stat-highlight">Rata-rata Nilai Kelas (Akhir): <strong id="statAvgKatrol">-</strong></span>
   </div>
 </div>
 
 <script>
   const JUMLAH_BARIS = 40;
+  let manualKatrol = {};
 
   function inisialisasiTabel() {
     const tbody = document.getElementById('tbodySiswa');
@@ -238,10 +260,30 @@
         '<td><input type="number" min="0" max="100" data-row="' + i + '" data-col="sts" oninput="hitungSemua()" /></td>' +
         '<td><input type="number" min="0" max="100" data-row="' + i + '" data-col="sas" oninput="hitungSemua()" /></td>' +
         '<td class="col-hasil" id="murni-' + i + '">-</td>' +
-        '<td class="col-katrol" id="katrol-' + i + '">-</td>' +
+        '<td class="col-katrol" id="katrol-cell-' + i + '">' +
+          '<input type="number" min="0" max="100" class="katrol-input" id="katrol-' + i + '" placeholder="-" oninput="ubahKatrolManual(' + i + ', this.value)" title="Klik untuk edit manual nilai akhir siswa ini" />' +
+          '<button type="button" class="btn-reset-katrol" onclick="resetKatrolManual(' + i + ')" title="Kembalikan ke hitungan katrol otomatis">&#8634;</button>' +
+        '</td>' +
       '</tr>';
     }
     tbody.innerHTML = htmlRows;
+  }
+
+  function ubahKatrolManual(row, val) {
+    if (val === '' || val === null) {
+      delete manualKatrol[row];
+    } else {
+      const num = parseFloat(val);
+      if (!isNaN(num)) {
+        manualKatrol[row] = num;
+      }
+    }
+    hitungSemua();
+  }
+
+  function resetKatrolManual(row) {
+    delete manualKatrol[row];
+    hitungSemua();
   }
 
   function ambilAngka(row, col) {
@@ -311,42 +353,69 @@
 
     let sumMurni = 0;
     let sumKatrol = 0;
+    let countSiswaDinilai = 0;
 
     for (let i = 0; i < JUMLAH_BARIS; i++) {
       const selMurni = document.getElementById('murni-' + i);
       const selKatrol = document.getElementById('katrol-' + i);
+      const cellKatrol = document.getElementById('katrol-cell-' + i);
       const murni = daftarMurni[i];
+      const hasManual = Object.prototype.hasOwnProperty.call(manualKatrol, i);
 
-      if (murni === null) {
+      if (murni === null && !hasManual) {
         selMurni.textContent = '-';
         selMurni.className = 'col-hasil';
-        selKatrol.textContent = '-';
+        if (document.activeElement !== selKatrol) {
+          selKatrol.value = '';
+        }
+        cellKatrol.classList.remove('manual-edited');
         continue;
       }
 
-      const murniBulat = Math.round(murni);
-      selMurni.textContent = murniBulat;
-      selMurni.className = 'col-hasil ' + (murniBulat >= kkm ? 'tuntas' : 'belum-tuntas');
-
-      let hasilKatrol = kkm;
-      if (maxAsli > minAsli) {
-        hasilKatrol = kkm + ((murni - minAsli) / (maxAsli - minAsli)) * (maxTarget - kkm);
+      let murniBulat = null;
+      if (murni !== null) {
+        murniBulat = Math.round(murni);
+        selMurni.textContent = murniBulat;
+        selMurni.className = 'col-hasil ' + (murniBulat >= kkm ? 'tuntas' : 'belum-tuntas');
+        sumMurni += murniBulat;
       } else {
-        hasilKatrol = murni >= kkm ? Math.min(Math.round(murni), maxTarget) : kkm;
+        selMurni.textContent = '-';
+        selMurni.className = 'col-hasil';
       }
 
-      const katrolBulat = Math.round(hasilKatrol);
-      selKatrol.textContent = katrolBulat;
+      let katrolFinal = 0;
+      if (hasManual) {
+        katrolFinal = manualKatrol[i];
+        cellKatrol.classList.add('manual-edited');
+        if (document.activeElement !== selKatrol) {
+          selKatrol.value = katrolFinal;
+        }
+      } else {
+        cellKatrol.classList.remove('manual-edited');
+        let hasilKatrol = kkm;
+        if (maxAsli > minAsli) {
+          hasilKatrol = kkm + ((murni - minAsli) / (maxAsli - minAsli)) * (maxTarget - kkm);
+        } else {
+          hasilKatrol = murni >= kkm ? Math.min(Math.round(murni), maxTarget) : kkm;
+        }
+        katrolFinal = Math.round(hasilKatrol);
+        if (document.activeElement !== selKatrol) {
+          selKatrol.value = katrolFinal;
+        }
+      }
 
-      sumMurni += murniBulat;
-      sumKatrol += katrolBulat;
+      sumKatrol += katrolFinal;
+      countSiswaDinilai++;
     }
 
-    document.getElementById('statJumlah').textContent = validMurni.length;
+    const avgMurni = validMurni.length ? (sumMurni / validMurni.length).toFixed(2) : '-';
+    const avgKatrol = countSiswaDinilai ? (sumKatrol / countSiswaDinilai).toFixed(2) : '-';
+
+    document.getElementById('statJumlah').textContent = countSiswaDinilai;
     document.getElementById('statMin').textContent = validMurni.length ? Math.round(minAsli) : '-';
     document.getElementById('statMax').textContent = validMurni.length ? Math.round(maxAsli) : '-';
-    document.getElementById('statAvgMurni').textContent = validMurni.length ? Math.round(sumMurni / validMurni.length) : '-';
-    document.getElementById('statAvgKatrol').textContent = validMurni.length ? Math.round(sumKatrol / validMurni.length) : '-';
+    document.getElementById('statAvgMurni').textContent = avgMurni;
+    document.getElementById('statAvgKatrol').textContent = avgKatrol;
   }
 
   function isiContohData() {
@@ -369,6 +438,7 @@
 
   function resetTabel(tanpaKonfirmasi) {
     if (!tanpaKonfirmasi && !confirm('Kosongkan semua data siswa di tabel?')) return;
+    manualKatrol = {};
     document.querySelectorAll('#tbodySiswa input').forEach(function(inp) { inp.value = ''; });
     hitungSemua();
   }
@@ -478,9 +548,10 @@
       const nis = ambilTeks(i, 'nis');
       const nama = ambilTeks(i, 'nama');
       const murni = document.getElementById('murni-' + i).textContent;
-      const katrol = document.getElementById('katrol-' + i).textContent;
+      const katrolVal = document.getElementById('katrol-' + i).value;
+      const katrol = katrolVal === '' ? '-' : katrolVal;
 
-      if (!nis && !nama && murni === '-') continue;
+      if (!nis && !nama && murni === '-' && katrol === '-') continue;
 
       aoa.push([
         i + 1,
@@ -502,6 +573,9 @@
         katrol === '-' ? '' : Number(katrol)
       ]);
     }
+
+    aoa.push([]);
+    aoa.push(['', '', 'RATA-RATA NILAI KELAS', '', '', '', '', '', '', '', '', '', '', '', '', document.getElementById('statAvgMurni').textContent, document.getElementById('statAvgKatrol').textContent]);
 
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     const wb = XLSX.utils.book_new();
